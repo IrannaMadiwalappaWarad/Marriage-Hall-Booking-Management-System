@@ -1,6 +1,7 @@
 package com.example.marriagehall.dto;
 
 import jakarta.validation.constraints.Future;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -10,7 +11,9 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import jakarta.validation.constraints.Pattern;
 
+import jakarta.validation.constraints.Size;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -19,9 +22,12 @@ public class HallBookingDTO {
     private Integer bookingId;
 
     @NotBlank(message = "Customer name cannot be empty")
+    @Size(min = 2, max = 100, message = "Customer name must be at least 2 characters")
+    @Pattern(regexp = "^[A-Za-z]+(?:\\s[A-Za-z]+)*$", message = "Customer name must contain only letters and spaces")
     private String customerName;
 
     @NotBlank(message = "Hall name cannot be empty")
+    @Pattern(regexp = "^(?=.*[A-Za-z])[A-Za-z0-9\\s&'.-]+$", message = "Hall name must contain valid letters")
     private String hallName;
 
     @NotNull(message = "Event date is required")

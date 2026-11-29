@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hall Features & Amenities | AbhiHall</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .detail-hero-img {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+        .amenity-box {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            height: 100%;
+        }
+        .sticky-booking-card {
+            position: sticky;
+            top: 85px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-text" href="index.html">
+                <i class="bi bi-building-fill-check me-1"></i>AbhiHall
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="halls.html">Marriage Halls</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Book Now</a></li>
+                </ul>
+                <div id="navAuthSlot" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- Back Navigation -->
+        <div class="mb-3">
+            <a href="halls.html" class="text-decoration-none fw-semibold text-danger">
+                <i class="bi bi-arrow-left me-1"></i>Back to Marriage Halls
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Hall Info & Indian Wedding Features -->
+            <div class="col-lg-8">
+                <div class="surface-card p-3 p-md-4 mb-4">
+                    <img id="hallImage" src="" alt="Marriage Hall" class="detail-hero-img mb-3">
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span id="hallRating" class="badge bg-warning text-dark fw-bold px-2 py-1"></span>
+                        <span id="hallCity" class="badge bg-danger-subtle text-danger fw-semibold px-2 py-1"></span>
+                        <span class="badge bg-success-subtle text-success fw-semibold px-2 py-1">
+                            <i class="bi bi-patch-check-fill me-1"></i>Verified Venue
+                        </span>
+                    </div>
+
+                    <h2 id="hallTitle" class="fw-bold mb-1"></h2>
+                    <p id="hallAddress" class="text-muted-custom mb-3"></p>
+                    <p id="hallDescription" class="mb-4"></p>
+
+                    <!-- Quick Specs Row -->
+                    <div class="row g-3 text-center">
+                        <div class="col-md-4">
+                            <div class="amenity-box">
+                                <div class="text-danger fs-4 mb-1"><i class="bi bi-people-fill"></i></div>
+                                <div class="small text-muted-custom">Guest Capacity</div>
+                                <div id="hallCapacity" class="fw-bold fs-5"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="amenity-box">
+                                <div class="text-danger fs-4 mb-1"><i class="bi bi-clock-fill"></i></div>
+                                <div class="small text-muted-custom">Time Slot</div>
+                                <div id="hallTimeSlot" class="fw-bold small mt-1"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="amenity-box">
+                                <div class="text-danger fs-4 mb-1"><i class="bi bi-currency-rupee"></i></div>
+                                <div class="small text-muted-custom">Full-Day Rent</div>
+                                <div id="hallRent" class="fw-bold fs-5 text-danger"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Venue-Specific Features -->
+                <div class="surface-card p-4 mb-4">
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-stars text-danger me-2"></i>Venue Features & Facilities
+                    </h4>
+                    <div id="featuresGrid" class="row g-3"></div>
+                </div>
+
+                <!-- Standard Indian Wedding Readiness -->
+                <div class="surface-card p-4">
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-flower1 text-danger me-2"></i>Indian Wedding Readiness
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="amenity-box">
+                                <h6 class="fw-bold mb-1"><i class="bi bi-fire text-danger me-2"></i>Muhurtham & Mandapam</h6>
+                                <p class="small text-muted-custom mb-0">Dedicated raised stage with ventilation for Havan/Homam, floral decor points, and traditional seating.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="amenity-box">
+                                <h6 class="fw-bold mb-1"><i class="bi bi-cup-hot-fill text-danger me-2"></i>Catering & Dining Hall</h6>
+                                <p class="small text-muted-custom mb-0">Separate hygienic kitchen and dining space suitable for South Indian banana-leaf meals or North Indian buffets.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="amenity-box">
+                                <h6 class="fw-bold mb-1"><i class="bi bi-door-open-fill text-danger me-2"></i>Bridal & Family Suites</h6>
+                                <p class="small text-muted-custom mb-0">Air-conditioned changing and resting suites with attached washrooms for bride, groom, and elders.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="amenity-box">
+                                <h6 class="fw-bold mb-1"><i class="bi bi-car-front-fill text-danger me-2"></i>Baraat & Guest Parking</h6>
+                                <p class="small text-muted-custom mb-0">Wide main entrance for Baraat processions, dedicated parking area, and 100% generator backup.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Date Check & Reserve Card -->
+            <div class="col-lg-4">
+                <div class="surface-card p-4 sticky-booking-card">
+                    <h5 class="fw-bold mb-1">Check Date & Reserve</h5>
+                    <p class="small text-muted-custom mb-3">Verify live availability from our database before booking.</p>
+
+                    <div class="mb-3">
+                        <label for="detailDateInput" class="form-label small fw-semibold">Select Event Date</label>
+                        <input type="date" id="detailDateInput" class="form-control">
+                        <div id="detailDateError" class="text-danger small mt-1 d-none"></div>
+                    </div>
+
+                    <div id="availabilityBox" class="alert alert-secondary py-2 small mb-3">
+                        Checking availability...
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center py-2 border-top border-bottom mb-3">
+                        <span class="text-muted-custom small">Estimated Rent</span>
+                        <strong id="sidebarRent" class="fs-5 text-danger"></strong>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button id="proceedBookBtn" class="btn btn-brand btn-lg">
+                            <i class="bi bi-calendar-check me-1"></i>Proceed to Book
+                        </button>
+                        <a href="halls.html" class="btn btn-outline-secondary btn-sm">Compare Other Halls</a>
+                    </div>
+
+                    <div class="mt-3 small text-muted-custom text-center">
+                        <i class="bi bi-shield-check text-success me-1"></i>No online payment required. Instant reservation confirmation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <small>© 2026 AbhiHall — Marriage Hall Booking Management System</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        let selectedHall = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await fetchVenuesFromBackend();
+            const params = new URLSearchParams(window.location.search);
+            const hallId = params.get("id");
+            const paramDate = params.get("date");
+
+            selectedHall = MARRIAGE_HALLS.find(h => h.id === hallId) || MARRIAGE_HALLS[0];
+            renderHallDetails(selectedHall);
+
+            const dateInput = document.getElementById("detailDateInput");
+            const tomorrow = getTomorrowDateISO();
+            dateInput.min = tomorrow;
+            dateInput.value = (paramDate && isFutureDate(paramDate)) ? paramDate : tomorrow;
+
+            dateInput.addEventListener("change", () => checkHallDateAvailability(dateInput.value));
+
+            document.getElementById("proceedBookBtn").addEventListener("click", () => {
+                const chosenDate = dateInput.value;
+                if (!isFutureDate(chosenDate)) {
+                    showToast("Please select a future event date.", "danger");
+                    return;
+                }
+                const nextUrl = `booking.html?id=${encodeURIComponent(selectedHall.id)}&date=${encodeURIComponent(chosenDate)}`;
+                window.location.href = nextUrl;
+            });
+
+            checkHallDateAvailability(dateInput.value);
+        });
+
+        function renderHallDetails(hall) {
+            document.title = `${hall.hallName} | AbhiHall`;
+            document.getElementById("hallImage").src = hall.image;
+            document.getElementById("hallImage").alt = hall.hallName;
+            document.getElementById("hallRating").innerHTML = `<i class="bi bi-star-fill me-1"></i>${hall.rating} / 5.0`;
+            document.getElementById("hallCity").innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i>${escapeHtml(hall.city)}`;
+            document.getElementById("hallTitle").textContent = hall.hallName;
+            document.getElementById("hallAddress").innerHTML = `<i class="bi bi-geo-alt text-danger me-1"></i>${escapeHtml(hall.address)}`;
+            document.getElementById("hallDescription").textContent = hall.description;
+            document.getElementById("hallCapacity").textContent = `${hall.hallCapacity} Guests`;
+            document.getElementById("hallTimeSlot").textContent = hall.timeSlots;
+            document.getElementById("hallRent").textContent = formatINR(hall.rentAmount);
+            document.getElementById("sidebarRent").textContent = formatINR(hall.rentAmount);
+
+            const featuresGrid = document.getElementById("featuresGrid");
+            featuresGrid.innerHTML = hall.features.map(feature => `
+                <div class="col-md-6">
+                    <div class="amenity-box d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                        <span class="fw-medium small">${escapeHtml(feature)}</span>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function checkHallDateAvailability(dateVal) {
+            const box = document.getElementById("availabilityBox");
+            const errEl = document.getElementById("detailDateError");
+            const bookBtn = document.getElementById("proceedBookBtn");
+
+            if (!isFutureDate(dateVal)) {
+                errEl.textContent = "Event date must be in the future.";
+                errEl.classList.remove("d-none");
+                box.className = "alert alert-danger py-2 small mb-3";
+                box.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i>Invalid date selected.`;
+                bookBtn.disabled = true;
+                return;
+            }
+            errEl.classList.add("d-none");
+
+            try {
+                const url = `${API_BASE_URL}/reports/dates?start=${encodeURIComponent(dateVal)}&end=${encodeURIComponent(dateVal)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("API error");
+                const bookings = await res.json();
+
+                const isConflict = bookings.some(b =>
+                    (b.hallName || "").trim().toLowerCase() === selectedHall.hallName.trim().toLowerCase() &&
+                    (b.bookingStatus || "").toUpperCase() !== "CANCELLED"
+                );
+
+                if (isConflict) {
+                    box.className = "alert alert-danger py-2 small mb-3";
+                    box.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i><strong>Already Booked</strong> on ${escapeHtml(dateVal)}. Please choose another date.`;
+                    bookBtn.disabled = true;
+                } else {
+                    box.className = "alert alert-success py-2 small mb-3";
+                    box.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i><strong>Available</strong> on ${escapeHtml(dateVal)}!`;
+                    bookBtn.disabled = false;
+                }
+            } catch (err) {
+                box.className = "alert alert-warning py-2 small mb-3";
+                box.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Could not verify live status. Backend will still validate on booking.`;
+                bookBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

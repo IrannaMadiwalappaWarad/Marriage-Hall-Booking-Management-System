@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marriage Halls | AbhiHall</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hall-card-img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .availability-pill {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-text" href="index.html">
+                <i class="bi bi-building-fill-check me-1"></i>AbhiHall
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="halls.html">Marriage Halls</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Book Now</a></li>
+                </ul>
+                <div id="navAuthSlot" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- AbhiBus-Style Top Filter Bar -->
+        <div class="surface-card p-3 p-md-4 mb-4">
+            <form id="filterForm" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="filterQuery" class="form-label small fw-semibold text-muted-custom">
+                        <i class="bi bi-search text-danger me-1"></i>HALL OR CITY
+                    </label>
+                   <input type="text" id="filterQuery" list="hallCitySuggestions" class="form-control" placeholder="Search hall or city..." autocomplete="off">
+<datalist id="hallCitySuggestions"></datalist>
+                </div>
+                <div class="col-md-3">
+                    <label for="filterDate" class="form-label small fw-semibold text-muted-custom">
+                        <i class="bi bi-calendar-event text-danger me-1"></i>EVENT DATE (LIVE CHECK)
+                    </label>
+                    <input type="date" id="filterDate" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label for="filterCapacity" class="form-label small fw-semibold text-muted-custom">
+                        <i class="bi bi-people text-danger me-1"></i>MIN CAPACITY (>50)
+                    </label>
+                    <input type="number" id="filterCapacity" class="form-control" min="51" placeholder="e.g. 200">
+                </div>
+                <div class="col-md-2">
+                    <label for="filterAvailability" class="form-label small fw-semibold text-muted-custom">
+                        <i class="bi bi-funnel text-danger me-1"></i>AVAILABILITY
+                    </label>
+                    <select id="filterAvailability" class="form-select">
+                        <option value="ALL">All Halls</option>
+                        <option value="AVAILABLE">Available Only</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-brand">
+                        <i class="bi bi-arrow-repeat me-1"></i>Check
+                    </button>
+                </div>
+            </form>
+            <div id="filterError" class="text-danger small mt-2 d-none"></div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h4 class="fw-bold mb-0">Available Marriage Halls</h4>
+                <small id="resultsSubtitle" class="text-muted-custom">Checking live availability...</small>
+            </div>
+            <span id="backendStatusBadge" class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill">
+                <i class="bi bi-hdd-network me-1"></i>Connecting to Spring Boot...
+            </span>
+        </div>
+
+        <!-- Hall Cards Container -->
+        <div id="hallsListContainer" class="d-flex flex-column gap-3"></div>
+    </main>
+
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <small>© 2026 AbhiHall — Marriage Hall Booking Management System</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        let activeBookingsOnDate = [];
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await fetchVenuesFromBackend();
+            populateSearchSuggestions("hallCitySuggestions");
+            const params = new URLSearchParams(window.location.search);
+            const dateInput = document.getElementById("filterDate");
+            const tomorrow = getTomorrowDateISO();
+            dateInput.min = tomorrow;
+
+            const filterQueryInput = document.getElementById("filterQuery");
+            filterQueryInput.addEventListener("input", () => {
+                filterQueryInput.value = filterQueryInput.value.replace(/[0-9]/g, "");
+            });
+            
+            const paramDate = params.get("date");
+            dateInput.value = (paramDate && isFutureDate(paramDate)) ? paramDate : tomorrow;
+            document.getElementById("filterQuery").value = params.get("q") || "";
+            document.getElementById("filterCapacity").value = params.get("minCapacity") || "";
+
+            document.getElementById("filterForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                loadAndRenderHalls();
+            });
+
+            document.getElementById("filterAvailability").addEventListener("change", renderHallCards);
+
+            loadAndRenderHalls();
+        });
+
+        async function loadAndRenderHalls() {
+            const dateVal = document.getElementById("filterDate").value;
+            const capVal = document.getElementById("filterCapacity").value.trim();
+            const errBox = document.getElementById("filterError");
+            const statusBadge = document.getElementById("backendStatusBadge");
+
+            // Client-side validation
+            if (!isFutureDate(dateVal)) {
+                errBox.textContent = "Event date must be a future date.";
+                errBox.classList.remove("d-none");
+                return;
+            }
+            if (capVal !== "" && (isNaN(parseInt(capVal, 10)) || parseInt(capVal, 10) <= 50)) {
+                errBox.textContent = "Minimum capacity must be greater than 50.";
+                errBox.classList.remove("d-none");
+                return;
+            }
+            errBox.classList.add("d-none");
+
+            // Query Spring Boot for bookings on this exact date
+            try {
+                const url = `${API_BASE_URL}/reports/dates?start=${encodeURIComponent(dateVal)}&end=${encodeURIComponent(dateVal)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("Failed to fetch availability");
+                const data = await res.json();
+
+                // Ignore CANCELLED bookings (matching backend Service logic)
+                activeBookingsOnDate = data.filter(b => (b.bookingStatus || "").toUpperCase() !== "CANCELLED");
+
+                statusBadge.className = "badge bg-success-subtle text-success px-3 py-2 rounded-pill";
+                statusBadge.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Live Availability Synced (${dateVal})`;
+            } catch (err) {
+                activeBookingsOnDate = [];
+                statusBadge.className = "badge bg-warning-subtle text-warning px-3 py-2 rounded-pill";
+                statusBadge.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Backend Offline (Showing Catalog)`;
+            }
+
+            renderHallCards();
+        }
+
+        function isHallBookedOnSelectedDate(hallName) {
+            return activeBookingsOnDate.some(
+                b => (b.hallName || "").trim().toLowerCase() === hallName.trim().toLowerCase()
+            );
+        }
+
+        function renderHallCards() {
+            const container = document.getElementById("hallsListContainer");
+            const subtitle = document.getElementById("resultsSubtitle");
+            const query = document.getElementById("filterQuery").value.trim().toLowerCase();
+            const dateVal = document.getElementById("filterDate").value;
+            const minCap = parseInt(document.getElementById("filterCapacity").value, 10) || 0;
+            const availFilter = document.getElementById("filterAvailability").value;
+
+            const filtered = MARRIAGE_HALLS.filter(hall => {
+                const matchesQuery = !query
+                    || hall.hallName.toLowerCase().includes(query)
+                    || hall.city.toLowerCase().includes(query)
+                    || hall.address.toLowerCase().includes(query);
+                const matchesCap = hall.hallCapacity >= minCap;
+                const booked = isHallBookedOnSelectedDate(hall.hallName);
+                const matchesAvail = availFilter === "ALL" || !booked;
+                return matchesQuery && matchesCap && matchesAvail;
+            });
+
+            subtitle.textContent = `Showing ${filtered.length} hall(s) for ${dateVal}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="surface-card p-5 text-center">
+                        <div class="fs-1 text-muted-custom mb-2"><i class="bi bi-building-x"></i></div>
+                        <h5 class="fw-bold">No Marriage Halls Found</h5>
+                        <p class="text-muted-custom mb-0">Try changing your search city, event date, or minimum capacity.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(hall => {
+                const booked = isHallBookedOnSelectedDate(hall.hallName);
+                const statusPill = booked
+                    ? `<span class="availability-pill badge-cancelled"><i class="bi bi-x-circle-fill me-1"></i>Booked on ${escapeHtml(dateVal)}</span>`
+                    : `<span class="availability-pill badge-confirmed"><i class="bi bi-check-circle-fill me-1"></i>Available on ${escapeHtml(dateVal)}</span>`;
+
+                const topFeatures = hall.features.slice(0, 3)
+                    .map(f => `<span class="badge bg-secondary-subtle text-secondary me-1 mb-1 fw-normal">${escapeHtml(f)}</span>`)
+                    .join("");
+
+                const detailUrl = `hall-details.html?id=${encodeURIComponent(hall.id)}&date=${encodeURIComponent(dateVal)}`;
+                const bookUrl = `booking.html?id=${encodeURIComponent(hall.id)}&date=${encodeURIComponent(dateVal)}`;
+
+                return `
+                    <div class="surface-card hover-lift p-3 p-md-4">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-4 col-lg-3">
+                                <img src="${escapeHtml(hall.image)}" alt="${escapeHtml(hall.hallName)}" class="hall-card-img">
+                            </div>
+                            <div class="col-md-5 col-lg-6">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-star-fill me-1"></i>${hall.rating}</span>
+                                    ${statusPill}
+                                </div>
+                                <h5 class="fw-bold mb-1">${escapeHtml(hall.hallName)}</h5>
+                                <p class="text-muted-custom small mb-2">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>${escapeHtml(hall.address)}
+                                </p>
+                                <div class="d-flex flex-wrap gap-3 small mb-2">
+                                    <span><i class="bi bi-clock-fill text-danger me-1"></i>${escapeHtml(hall.timeSlots)}</span>
+                                    <span><i class="bi bi-people-fill text-danger me-1"></i>Capacity: <strong>${hall.hallCapacity}</strong> Guests</span>
+                                </div>
+                                <div class="mt-2">${topFeatures}</div>
+                            </div>
+                            <div class="col-md-3 text-md-end border-start-md">
+                                <div class="text-muted-custom small">Full-Day Rent</div>
+                                <div class="fs-4 fw-bold text-danger mb-3">${formatINR(hall.rentAmount)}</div>
+                                <div class="d-grid gap-2">
+                                    <a href="${detailUrl}" class="btn btn-outline-brand btn-sm">
+                                        <i class="bi bi-info-circle me-1"></i>View Features
+                                    </a>
+                                    ${booked
+                                        ? `<button class="btn btn-secondary btn-sm" disabled><i class="bi bi-lock-fill me-1"></i>Date Reserved</button>`
+                                        : `<a href="${bookUrl}" class="btn btn-brand btn-sm"><i class="bi bi-calendar-check me-1"></i>Book Now</a>`
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+    </script>
+</body>
+</html>

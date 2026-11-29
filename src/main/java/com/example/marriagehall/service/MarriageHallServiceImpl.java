@@ -141,4 +141,11 @@ public class MarriageHallServiceImpl implements MarriageHallService {
         dto.setBookingStatus(entity.getBookingStatus());
         return dto;
     }
+    @Override
+    public void deleteBookingPermanently(Integer id) {
+        if (!repository.existsById(id)) {
+            throw new BookingNotFoundException("Cannot remove. Booking not found with ID: " + id);
+        }
+        repository.deleteById(id);
+    }
 }

@@ -13,4 +13,5 @@ public interface MarriageHallService {
     List<HallBookingDTO> getBookingsByDateRange(LocalDate start, LocalDate end);
     List<HallBookingDTO> getBookingsByMinCapacity(Integer capacity);
     List<HallBookingDTO> getBookingsByStatus(String status);
+    void deleteBookingPermanently(Integer id);
 }

@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | AbhiHall</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-text" href="index.html">
+                <i class="bi bi-building-fill-check me-1"></i>AbhiHall
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="halls.html">Marriage Halls</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Book Now</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="admin.html">Admin Panel</a></li>
+                </ul>
+                <div id="navAuthSlot" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+
+        <!-- Access Guard (Shown if not logged in as ADMIN) -->
+        <div id="adminAccessDenied" class="surface-card p-5 text-center d-none">
+            <div class="display-4 text-danger mb-2"><i class="bi bi-shield-lock-fill"></i></div>
+            <h3 class="fw-bold">Admin Access Required</h3>
+            <p class="text-muted-custom mb-4">Please sign in with Administrator credentials (<code>admin</code> / <code>admin123</code>) to manage bookings and venues.</p>
+            <a href="login.html" class="btn btn-brand px-4">Go to Admin Login</a>
+        </div>
+
+        <!-- Main Admin Dashboard -->
+        <div id="adminDashboardContent" class="d-none">
+            <!-- Header & Action Buttons -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <h3 class="fw-bold mb-0"><i class="bi bi-speedometer2 text-danger me-2"></i>Admin Management Dashboard</h3>
+                    <small class="text-muted-custom">Manage bookings, run reports, and add or edit marriage hall venues.</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-brand" onclick="openAddBookingModal()">
+                        <i class="bi bi-plus-circle me-1"></i>Add Booking
+                    </button>
+                    <button class="btn btn-outline-brand" onclick="openAddVenueModal()">
+                        <i class="bi bi-building-add me-1"></i>Add Venue
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+    <i class="bi bi-printer-fill me-1"></i>Print Report
+</button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="surface-card p-3">
+                        <div class="small text-muted-custom">Total Bookings</div>
+                        <div id="kpiTotal" class="fs-3 fw-bold">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="surface-card p-3">
+                        <div class="small text-muted-custom">Confirmed</div>
+                        <div id="kpiConfirmed" class="fs-3 fw-bold text-success">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="surface-card p-3">
+                        <div class="small text-muted-custom">Cancelled</div>
+                        <div id="kpiCancelled" class="fs-3 fw-bold text-danger">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="surface-card p-3">
+                        <div class="small text-muted-custom">Active Venues</div>
+                        <div id="kpiVenues" class="fs-3 fw-bold text-primary">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Tabs -->
+            <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookingsPane" type="button" role="tab">
+                        <i class="bi bi-journal-check me-1"></i>Bookings & Reports
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="venues-tab" data-bs-toggle="tab" data-bs-target="#venuesPane" type="button" role="tab">
+                        <i class="bi bi-buildings me-1"></i>Manage Venues
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- =========================================
+                     TAB 1: BOOKINGS CRUD & 3 REPORT TRIGGERS
+                     ========================================= -->
+                <div class="tab-pane fade show active" id="bookingsPane" role="tabpanel">
+                    <!-- Report Controls -->
+                    <div class="surface-card p-3 p-md-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-line-fill text-danger me-1"></i>Report Filters</h6>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetReports()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Reset / Show All
+                            </button>
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Report 1: Date Range -->
+                            <div class="col-lg-5">
+                                <label class="form-label small fw-semibold text-muted-custom">1. By Event Date Range</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="date" id="repStartDate" class="form-control">
+                                    <input type="date" id="repEndDate" class="form-control">
+                                    <button type="button" class="btn btn-brand" onclick="runDateRangeReport()">Filter</button>
+                                </div>
+                            </div>
+
+                            <!-- Report 2: Min Capacity -->
+                            <div class="col-lg-3">
+                                <label class="form-label small fw-semibold text-muted-custom">2. Min Capacity</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="number" id="repMinCapacity" class="form-control" min="51" placeholder="e.g. 200">
+                                    <button type="button" class="btn btn-brand" onclick="runCapacityReport()">Filter</button>
+                                </div>
+                            </div>
+
+                            <!-- Report 3: Status -->
+                            <div class="col-lg-4">
+                                <label class="form-label small fw-semibold text-muted-custom">3. By Booking Status</label>
+                                <div class="input-group input-group-sm">
+                                    <select id="repStatus" class="form-select">
+                                        <option value="CONFIRMED">CONFIRMED</option>
+                                        <option value="PENDING">PENDING</option>
+                                        <option value="CANCELLED">CANCELLED</option>
+                                    </select>
+                                    <button type="button" class="btn btn-brand" onclick="runStatusReport()">Filter</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="reportActiveBanner" class="small text-danger fw-semibold mt-2 d-none"></div>
+                    </div>
+
+                    <!-- Bookings Table -->
+                    <div class="surface-card p-3 p-md-4">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer Name</th>
+                                        <th>Hall Name</th>
+                                        <th>Event Date</th>
+                                        <th>Capacity</th>
+                                        <th>Rent Amount</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bookingsTableBody">
+                                    <tr><td colspan="8" class="text-center py-4 text-muted-custom">Loading bookings...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================
+                     TAB 2: VENUE MANAGEMENT (CRUD)
+                     ========================================= -->
+                <div class="tab-pane fade" id="venuesPane" role="tabpanel">
+                    <div class="surface-card p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-0">Marriage Hall Venues</h5>
+                                <small class="text-muted-custom">Venues added or updated here appear immediately on the user-facing Halls and Booking pages.</small>
+                            </div>
+                            <button class="btn btn-brand btn-sm" onclick="openAddVenueModal()">
+                                <i class="bi bi-plus-lg me-1"></i>New Venue
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Venue</th>
+                                        <th>City</th>
+                                        <th>Capacity</th>
+                                        <th>Rent</th>
+                                        <th>Time Slot</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="venuesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================
+         MODAL 1: ADD / EDIT BOOKING
+         ========================================= -->
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="bookingModalTitle">Add New Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="adminBookingForm" novalidate>
+                    <div class="modal-body">
+                        <input type="hidden" id="editBookingId">
+                        <div id="modalBookingError" class="alert alert-danger py-2 small d-none"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Customer Name *</label>
+                                <input type="text" id="mCustomerName" class="form-control" maxlength="50" required>
+                                <div class="invalid-feedback" id="mCustomerNameError">Customer name cannot be empty.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Hall Name *</label>
+                                <select id="mHallName" class="form-select" required></select>
+                                <div class="invalid-feedback" id="mHallNameError">Please select a valid marriage hall.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Event Date (Future) *</label>
+                                <input type="date" id="mEventDate" class="form-control" required>
+                                <div class="invalid-feedback" id="mEventDateError">Event date must be in the future.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Booking Status *</label>
+                                <select id="mBookingStatus" class="form-select" required>
+                                    <option value="CONFIRMED">CONFIRMED</option>
+                                    <option value="PENDING">PENDING</option>
+                                    <option value="CANCELLED">CANCELLED</option>
+                                </select>
+                                <div class="invalid-feedback" id="mBookingStatusError">Booking status cannot be empty.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Hall Capacity (> 50) *</label>
+                                <input type="number" id="mHallCapacity" class="form-control" min="51" required>
+                                <div class="invalid-feedback" id="mHallCapacityError">Hall capacity must be greater than 50.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Rent Amount (> 0) *</label>
+                                <input type="number" id="mRentAmount" class="form-control" min="1" step="0.01" required>
+                                <div class="invalid-feedback" id="mRentAmountError">Rent amount must be greater than 0.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" id="saveBookingBtn" class="btn btn-brand">Save Booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL 2: ADD / EDIT VENUE
+         ========================================= -->
+    <div class="modal fade" id="venueModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="venueModalTitle">Add New Marriage Hall Venue</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="adminVenueForm" novalidate>
+                    <div class="modal-body">
+                        <input type="hidden" id="editVenueId">
+                        <div id="modalVenueError" class="alert alert-danger py-2 small d-none"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Hall Name (Min 5 chars, No numbers) *</label>
+                                <input type="text" id="vHallName" class="form-control" placeholder="e.g. Sri Lakshmi Convention Hall" required>
+                                <div class="invalid-feedback" id="vHallNameError">Hall name must be at least 5 characters with no numbers.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">City (Min 4 chars, Letters only) *</label>
+                                <input type="text" id="vCity" class="form-control" placeholder="e.g. Udupi" required>
+                                <div class="invalid-feedback" id="vCityError">City must be at least 4 letters with no numbers.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Full Address (Min 5 chars) *</label>
+                                <input type="text" id="vAddress" class="form-control" placeholder="Street, Area, City" required>
+                                <div class="invalid-feedback" id="vAddressError">Full address must be at least 5 characters.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Capacity (> 50) *</label>
+                                <input type="number" id="vCapacity" class="form-control" min="51" required>
+                                <div class="invalid-feedback" id="vCapacityError">Capacity must be greater than 50.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Full-Day Rent (INR > 0) *</label>
+                                <input type="number" id="vRent" class="form-control" min="1" step="0.01" required>
+                                <div class="invalid-feedback" id="vRentError">Rent amount must be greater than 0.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Rating (1.0 - 5.0) *</label>
+                                <input type="number" id="vRating" class="form-control" min="1" max="5" step="0.1" value="4.6" required>
+                                <div class="invalid-feedback" id="vRatingError">Rating must be between 1.0 and 5.0.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Time Slots (Min 5 chars) *</label>
+                                <input type="text" id="vTimeSlots" class="form-control" value="Full Day (6:00 AM - 11:00 PM)" required>
+                                <div class="invalid-feedback" id="vTimeSlotsError">Time slots must be at least 5 characters.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Image URL (Optional)</label>
+                                <input type="url" id="vImage" class="form-control" placeholder="https://...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Description (Min 15 chars) *</label>
+                                <textarea id="vDescription" class="form-control" rows="2" placeholder="Describe the marriage hall..." required></textarea>
+                                <div class="invalid-feedback" id="vDescriptionError">Description must be at least 15 characters.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Indian Wedding Features (comma-separated, min 2 features) *</label>
+                                <input type="text" id="vFeatures" class="form-control" value="Traditional Mandap, AC Banquet & Dining Hall, Bridal Suite, Valet Parking, Power Backup" required>
+                                <div class="invalid-feedback" id="vFeaturesError">Enter at least 2 comma-separated features (e.g. Mandap, AC Dining).</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-brand">Save Venue</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <small>© 2026 AbhiHall — Marriage Hall Booking Management System</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        let bookingModalInstance = null;
+        let venueModalInstance = null;
+        let cachedBookings = [];
+
+        function getFormattedId(id) {
+            if (typeof formatBookingId === "function") {
+                return formatBookingId(id);
+            }
+            return "ABHIN" + String(id).padStart(3, "0");
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await fetchVenuesFromBackend();
+            const user = getSessionUser();
+            if (!user || user.role !== "ADMIN") {
+                document.getElementById("adminAccessDenied").classList.remove("d-none");
+                return;
+            }
+
+            document.getElementById("adminDashboardContent").classList.remove("d-none");
+            bookingModalInstance = new bootstrap.Modal(document.getElementById("bookingModal"));
+            venueModalInstance = new bootstrap.Modal(document.getElementById("venueModal"));
+
+            document.getElementById("mEventDate").min = getTomorrowDateISO();
+            document.getElementById("adminBookingForm").addEventListener("submit", handleSaveBooking);
+            document.getElementById("adminVenueForm").addEventListener("submit", handleSaveVenue);
+
+            // Live input filters
+            const mCustomerInput = document.getElementById("mCustomerName");
+            mCustomerInput.addEventListener("input", () => {
+                mCustomerInput.value = mCustomerInput.value.replace(/[^a-zA-Z\s]/g, "");
+            });
+
+            const vCityInput = document.getElementById("vCity");
+            vCityInput.addEventListener("input", () => {
+                vCityInput.value = vCityInput.value.replace(/[^a-zA-Z\s]/g, "");
+            });
+
+            const vHallNameInput = document.getElementById("vHallName");
+            vHallNameInput.addEventListener("input", () => {
+                vHallNameInput.value = vHallNameInput.value.replace(/[0-9]/g, "");
+            });
+
+            // Auto-fill capacity & rent when Admin selects a Hall
+            document.getElementById("mHallName").addEventListener("change", (e) => {
+                const chosen = MARRIAGE_HALLS.find(v => v.hallName === e.target.value);
+                if (chosen) {
+                    document.getElementById("mHallCapacity").value = chosen.hallCapacity;
+                    document.getElementById("mRentAmount").value = chosen.rentAmount;
+                }
+            });
+
+            renderVenuesTable();
+            populateVenueDatalist();
+            loadAllBookings();
+        });
+
+        // =========================================
+        // BOOKINGS CRUD (SPRING BOOT REST API)
+        // =========================================
+        async function loadAllBookings() {
+            hideReportBanner();
+            try {
+                const res = await fetch(API_BASE_URL);
+                if (!res.ok) throw new Error("Failed to fetch bookings");
+                cachedBookings = await res.json();
+                renderBookingsTable(cachedBookings);
+                updateKPIs(cachedBookings);
+            } catch (err) {
+                console.error("Error loading bookings:", err);
+                document.getElementById("bookingsTableBody").innerHTML =
+                    `<tr><td colspan="8" class="text-center text-danger py-4">Cannot connect to Spring Boot backend at ${API_BASE_URL}.</td></tr>`;
+            }
+        }
+
+        function updateKPIs(bookings) {
+            document.getElementById("kpiTotal").textContent = bookings.length;
+            document.getElementById("kpiConfirmed").textContent =
+                bookings.filter(b => (b.bookingStatus || "").toUpperCase() === "CONFIRMED").length;
+            document.getElementById("kpiCancelled").textContent =
+                bookings.filter(b => (b.bookingStatus || "").toUpperCase() === "CANCELLED").length;
+            document.getElementById("kpiVenues").textContent = MARRIAGE_HALLS.length;
+        }
+
+        function renderBookingsTable(list) {
+            const tbody = document.getElementById("bookingsTableBody");
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted-custom">No bookings found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(b => {
+                const isCancelled = (b.bookingStatus || "").toUpperCase() === "CANCELLED";
+                const displayId = getFormattedId(b.bookingId);
+                return `
+                    <tr>
+                        <td class="fw-bold text-danger">${displayId}</td>
+                        <td>${escapeHtml(b.customerName)}</td>
+                        <td>${escapeHtml(b.hallName)}</td>
+                        <td>${escapeHtml(b.eventDate)}</td>
+                        <td>${b.hallCapacity}</td>
+                        <td class="fw-semibold">${formatINR(b.rentAmount)}</td>
+                        <td>${getStatusBadge(b.bookingStatus)}</td>
+                        <td class="text-end text-nowrap">
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditBookingModal(${b.bookingId})" title="Edit Booking">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning me-1" onclick="cancelBookingById(${b.bookingId})" ${isCancelled ? "disabled" : ""} title="Cancel Booking">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeBookingById(${b.bookingId})" title="Remove Permanently">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function clearBookingModalErrors() {
+            ["mCustomerName", "mHallName", "mEventDate", "mHallCapacity", "mRentAmount", "mBookingStatus"].forEach(id => {
+                document.getElementById(id).classList.remove("is-invalid");
+            });
+            const errBox = document.getElementById("modalBookingError");
+            errBox.classList.add("d-none");
+            errBox.textContent = "";
+        }
+
+        function openAddBookingModal() {
+            clearBookingModalErrors();
+            document.getElementById("bookingModalTitle").textContent = "Add New Booking";
+            document.getElementById("editBookingId").value = "";
+            document.getElementById("adminBookingForm").reset();
+            document.getElementById("mEventDate").value = getTomorrowDateISO();
+            document.getElementById("mBookingStatus").value = "CONFIRMED";
+            bookingModalInstance.show();
+        }
+
+        async function openEditBookingModal(id) {
+            clearBookingModalErrors();
+            try {
+                const res = await fetch(`${API_BASE_URL}/${id}`);
+                if (!res.ok) throw new Error("Booking not found");
+                const b = await res.json();
+
+                document.getElementById("bookingModalTitle").textContent = `Edit Booking ${getFormattedId(b.bookingId)}`;
+                document.getElementById("editBookingId").value = b.bookingId;
+                document.getElementById("mCustomerName").value = b.customerName;
+
+                const hallSelect = document.getElementById("mHallName");
+                if (!Array.from(hallSelect.options).some(opt => opt.value === b.hallName)) {
+                    const opt = document.createElement("option");
+                    opt.value = b.hallName;
+                    opt.textContent = b.hallName;
+                    hallSelect.appendChild(opt);
+                }
+                hallSelect.value = b.hallName;
+
+                document.getElementById("mEventDate").value = b.eventDate;
+                document.getElementById("mHallCapacity").value = b.hallCapacity;
+                document.getElementById("mRentAmount").value = b.rentAmount;
+                document.getElementById("mBookingStatus").value = (b.bookingStatus || "CONFIRMED").toUpperCase();
+                bookingModalInstance.show();
+            } catch (err) {
+                showToast("Could not load booking " + getFormattedId(id), "danger");
+            }
+        }
+
+        async function handleSaveBooking(e) {
+            e.preventDefault();
+            clearBookingModalErrors();
+
+            const id = document.getElementById("editBookingId").value;
+            const customerName = document.getElementById("mCustomerName").value.trim();
+            const hallName = document.getElementById("mHallName").value.trim();
+            const eventDate = document.getElementById("mEventDate").value;
+            const hallCapacity = parseInt(document.getElementById("mHallCapacity").value, 10);
+            const rentAmount = parseFloat(document.getElementById("mRentAmount").value);
+            const bookingStatus = document.getElementById("mBookingStatus").value.trim();
+
+            const nameOnlyCharsRegex = /^[A-Za-z]+(?:\s[A-Za-z]+)*$/;
+            const validHallNameRegex = /^(?=.*[A-Za-z])[A-Za-z0-9\s&'.-]+$/;
+
+            let valid = true;
+
+            if (!customerName || customerName.length < 3 || !nameOnlyCharsRegex.test(customerName)) {
+                document.getElementById("mCustomerName").classList.add("is-invalid");
+                document.getElementById("mCustomerNameError").textContent = "Customer name must contain only letters and spaces (min 3 chars).";
+                valid = false;
+            }
+            if (!hallName || !validHallNameRegex.test(hallName)) {
+                document.getElementById("mHallName").classList.add("is-invalid");
+                document.getElementById("mHallNameError").textContent = "Please select a valid marriage hall.";
+                valid = false;
+            }
+            if (!isFutureDate(eventDate)) {
+                document.getElementById("mEventDate").classList.add("is-invalid");
+                document.getElementById("mEventDateError").textContent = "Event date must be strictly in the future.";
+                valid = false;
+            }
+            if (isNaN(hallCapacity) || hallCapacity <= 50) {
+                document.getElementById("mHallCapacity").classList.add("is-invalid");
+                document.getElementById("mHallCapacityError").textContent = "Hall capacity must be greater than 50.";
+                valid = false;
+            }
+            if (isNaN(rentAmount) || rentAmount <= 0) {
+                document.getElementById("mRentAmount").classList.add("is-invalid");
+                document.getElementById("mRentAmountError").textContent = "Rent amount must be greater than 0.";
+                valid = false;
+            }
+            if (!["CONFIRMED", "PENDING", "CANCELLED"].includes(bookingStatus.toUpperCase())) {
+                document.getElementById("mBookingStatus").classList.add("is-invalid");
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            const payload = { customerName, hallName, eventDate, hallCapacity, rentAmount, bookingStatus };
+            const method = id ? "PUT" : "POST";
+            const url = id ? `${API_BASE_URL}/${id}` : API_BASE_URL;
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    bookingModalInstance.hide();
+                    showToast(id ? `Booking ${getFormattedId(id)} updated!` : "New booking created!", "success");
+                    loadAllBookings();
+                } else if (res.status === 409) {
+                    const msg = await res.text();
+                    showModalBookingError(msg || "Double-booking conflict detected.");
+                } else if (res.status === 400) {
+                    const errObj = await res.json().catch(() => null);
+                    showModalBookingError(errObj ? Object.values(errObj).join(" | ") : "Validation failed.");
+                } else {
+                    showModalBookingError("Server error: HTTP " + res.status);
+                }
+            } catch (err) {
+                showModalBookingError("Cannot reach Spring Boot backend.");
+            }
+        }
+
+        function showModalBookingError(msg) {
+            const box = document.getElementById("modalBookingError");
+            box.textContent = msg;
+            box.classList.remove("d-none");
+        }
+//---------------------------------------------------------------
+        
+		function getSwalThemeOptions() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    return {
+        background: isDark ? "#1f2937" : "#ffffff",
+        color: isDark ? "#f3f4f6" : "#1f2937"
+    };
+}
+
+async function cancelBookingById(id) {
+    const formattedId = getFormattedId(id);
+    const result = await Swal.fire({
+        ...getSwalThemeOptions(),
+        title: `Cancel Booking ${formattedId}?`,
+        text: "Its status will be changed to CANCELLED.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d84e55",
+        cancelButtonColor: "#6b7280",
+        confirmButtonText: "Yes, Cancel It"
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/${id}`, { method: "DELETE" });
+        if (res.status === 204 || res.ok) {
+            showToast(`Booking ${formattedId} cancelled.`, "warning");
+            loadAllBookings();
+        } else {
+            showToast(`Failed to cancel booking ${formattedId}.`, "danger");
+        }
+    } catch (err) {
+        showToast("Backend connection error.", "danger");
+    }
+}
+
+async function removeBookingById(id) {
+    const formattedId = getFormattedId(id);
+    const result = await Swal.fire({
+        ...getSwalThemeOptions(),
+        title: `Remove Booking ${formattedId}?`,
+        text: "This will permanently delete the record from MySQL and cannot be undone.",
+        icon: "error",
+        showCancelButton: true,
+        confirmButtonColor: "#dc3545",
+        cancelButtonColor: "#6b7280",
+        confirmButtonText: "Yes, Delete Permanently"
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/${id}/permanent`, { method: "DELETE" });
+        if (res.status === 204 || res.ok) {
+            showToast(`Booking ${formattedId} permanently removed.`, "danger");
+            loadAllBookings();
+        } else {
+            showToast(`Failed to remove booking ${formattedId}.`, "danger");
+        }
+    } catch (err) {
+        showToast("Backend connection error.", "danger");
+    }
+}
+
+async function deleteVenue(venueId) {
+    const result = await Swal.fire({
+        ...getSwalThemeOptions(),
+        title: "Delete this Venue?",
+        text: "This marriage hall will be removed from the MySQL database.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#dc3545",
+        cancelButtonColor: "#6b7280",
+        confirmButtonText: "Yes, Delete Venue"
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+        const res = await fetch(`${VENUES_API_URL}/${venueId}`, { method: "DELETE" });
+        if (res.status === 204 || res.ok) {
+            await fetchVenuesFromBackend();
+            renderVenuesTable();
+            populateVenueDatalist();
+            showToast("Venue deleted from MySQL.", "warning");
+        } else {
+            showToast("Failed to delete venue.", "danger");
+        }
+    } catch (err) {
+        showToast("Backend connection error.", "danger");
+    }
+}
+
+        // =========================================
+        // 3 REPORT ENDPOINTS & RESET
+        // =========================================
+        function showReportBanner(text) {
+            const el = document.getElementById("reportActiveBanner");
+            el.textContent = text;
+            el.classList.remove("d-none");
+        }
+
+        function hideReportBanner() {
+            document.getElementById("reportActiveBanner").classList.add("d-none");
+        }
+
+        function resetReports() {
+            document.getElementById("repStartDate").value = "";
+            document.getElementById("repEndDate").value = "";
+            document.getElementById("repMinCapacity").value = "";
+            document.getElementById("repStatus").value = "CONFIRMED";
+            hideReportBanner();
+            loadAllBookings();
+            showToast("Filters reset. Showing all bookings.", "success");
+        }
+
+        async function runDateRangeReport() {
+            const start = document.getElementById("repStartDate").value;
+            const end = document.getElementById("repEndDate").value;
+            if (!start || !end) {
+                showToast("Select both Start and End dates.", "warning");
+                return;
+            }
+            if (start > end) {
+                showToast("Start date cannot be after End date.", "danger");
+                return;
+            }
+            const res = await fetch(`${API_BASE_URL}/reports/dates?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`);
+            const data = await res.json();
+            renderBookingsTable(data);
+            showReportBanner(`Active Report: Event Dates between ${start} and ${end} (${data.length} result(s))`);
+        }
+
+        async function runCapacityReport() {
+            const minCap = parseInt(document.getElementById("repMinCapacity").value, 10);
+            if (isNaN(minCap) || minCap <= 50) {
+                showToast("Enter a minimum capacity greater than 50.", "warning");
+                return;
+            }
+            const res = await fetch(`${API_BASE_URL}/reports/capacity?minCapacity=${encodeURIComponent(minCap)}`);
+            const data = await res.json();
+            renderBookingsTable(data);
+            showReportBanner(`Active Report: Hall Capacity >= ${minCap} (${data.length} result(s))`);
+        }
+
+        async function runStatusReport() {
+            const status = document.getElementById("repStatus").value;
+            const res = await fetch(`${API_BASE_URL}/reports/status?status=${encodeURIComponent(status)}`);
+            const data = await res.json();
+            renderBookingsTable(data);
+            showReportBanner(`Active Report: Booking Status = ${status} (${data.length} result(s))`);
+        }
+
+        // =========================================
+        // VENUE MANAGEMENT CRUD
+        // =========================================
+        function populateVenueDatalist() {
+            const select = document.getElementById("mHallName");
+            if (!select) return;
+            select.innerHTML = `<option value="">-- Select Marriage Hall --</option>` +
+                MARRIAGE_HALLS.map(v => `<option value="${escapeHtml(v.hallName)}">${escapeHtml(v.hallName)} (${escapeHtml(v.city)})</option>`).join("");
+        }
+
+        function renderVenuesTable() {
+            const tbody = document.getElementById("venuesTableBody");
+            document.getElementById("kpiVenues").textContent = MARRIAGE_HALLS.length;
+
+            if (MARRIAGE_HALLS.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted-custom">No venues added yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = MARRIAGE_HALLS.map(v => `
+                <tr>
+                    <td>
+                        <div class="fw-bold">${escapeHtml(v.hallName)}</div>
+                        <small class="text-muted-custom">${escapeHtml(v.address)}</small>
+                    </td>
+                    <td>${escapeHtml(v.city)}</td>
+                    <td>${v.hallCapacity} Guests</td>
+                    <td class="fw-semibold text-danger">${formatINR(v.rentAmount)}</td>
+                    <td class="small">${escapeHtml(v.timeSlots)}</td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditVenueModal('${escapeHtml(v.id)}')">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteVenue('${escapeHtml(v.id)}')">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function clearVenueModalErrors() {
+            ["vHallName", "vCity", "vAddress", "vCapacity", "vRent", "vRating", "vTimeSlots", "vDescription", "vFeatures"].forEach(id => {
+                document.getElementById(id).classList.remove("is-invalid");
+            });
+            const box = document.getElementById("modalVenueError");
+            box.classList.add("d-none");
+            box.textContent = "";
+        }
+
+        function openAddVenueModal() {
+            clearVenueModalErrors();
+            document.getElementById("venueModalTitle").textContent = "Add New Marriage Hall Venue";
+            document.getElementById("editVenueId").value = "";
+            document.getElementById("adminVenueForm").reset();
+            document.getElementById("vRating").value = "4.6";
+            document.getElementById("vTimeSlots").value = "Full Day (6:00 AM - 11:00 PM)";
+            document.getElementById("vFeatures").value = "Traditional Mandap, AC Banquet & Dining Hall, Bridal Suite, Valet Parking, Power Backup";
+            venueModalInstance.show();
+        }
+
+        function openEditVenueModal(venueId) {
+            clearVenueModalErrors();
+            const v = MARRIAGE_HALLS.find(item => item.id === venueId);
+            if (!v) return;
+
+            document.getElementById("venueModalTitle").textContent = "Edit Venue";
+            document.getElementById("editVenueId").value = v.id;
+            document.getElementById("vHallName").value = v.hallName;
+            document.getElementById("vCity").value = v.city;
+            document.getElementById("vAddress").value = v.address;
+            document.getElementById("vCapacity").value = v.hallCapacity;
+            document.getElementById("vRent").value = v.rentAmount;
+            document.getElementById("vRating").value = v.rating;
+            document.getElementById("vTimeSlots").value = v.timeSlots;
+            document.getElementById("vImage").value = v.image;
+            document.getElementById("vDescription").value = v.description;
+            document.getElementById("vFeatures").value = v.features.join(", ");
+            venueModalInstance.show();
+        }
+
+        async function handleSaveVenue(e) {
+            e.preventDefault();
+            clearVenueModalErrors();
+
+            const editId = document.getElementById("editVenueId").value;
+            const hallName = document.getElementById("vHallName").value.trim();
+            const city = document.getElementById("vCity").value.trim();
+            const address = document.getElementById("vAddress").value.trim();
+            const hallCapacity = parseInt(document.getElementById("vCapacity").value, 10);
+            const rentAmount = parseFloat(document.getElementById("vRent").value);
+            const rating = parseFloat(document.getElementById("vRating").value);
+            const timeSlots = document.getElementById("vTimeSlots").value.trim();
+            const image = document.getElementById("vImage").value.trim() ||
+                "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80";
+            const description = document.getElementById("vDescription").value.trim();
+            const features = document.getElementById("vFeatures").value.trim();
+
+            const hallNameNoDigitsRegex = /^[A-Za-z\s&'.-]{5,100}$/;
+            const cityNoDigitsRegex = /^[A-Za-z\s]{4,60}$/;
+            const featureList = features.split(",").map(f => f.trim()).filter(f => f.length >= 3);
+
+            let valid = true;
+
+            if (!hallNameNoDigitsRegex.test(hallName)) {
+                document.getElementById("vHallName").classList.add("is-invalid");
+                valid = false;
+            }
+            if (!cityNoDigitsRegex.test(city)) {
+                document.getElementById("vCity").classList.add("is-invalid");
+                valid = false;
+            }
+            if (address.length < 5) {
+                document.getElementById("vAddress").classList.add("is-invalid");
+                valid = false;
+            }
+            if (isNaN(hallCapacity) || hallCapacity <= 50) {
+                document.getElementById("vCapacity").classList.add("is-invalid");
+                valid = false;
+            }
+            if (isNaN(rentAmount) || rentAmount <= 0) {
+                document.getElementById("vRent").classList.add("is-invalid");
+                valid = false;
+            }
+            if (isNaN(rating) || rating < 1 || rating > 5) {
+                document.getElementById("vRating").classList.add("is-invalid");
+                valid = false;
+            }
+            if (timeSlots.length < 5) {
+                document.getElementById("vTimeSlots").classList.add("is-invalid");
+                valid = false;
+            }
+            if (description.length < 15) {
+                document.getElementById("vDescription").classList.add("is-invalid");
+                valid = false;
+            }
+            if (featureList.length < 2) {
+                document.getElementById("vFeatures").classList.add("is-invalid");
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            const payload = { hallName, city, address, hallCapacity, rentAmount, rating, timeSlots, image, description, features };
+            const method = editId ? "PUT" : "POST";
+            const url = editId ? `${VENUES_API_URL}/${editId}` : VENUES_API_URL;
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    const box = document.getElementById("modalVenueError");
+                    box.textContent = err.error || "Failed to save venue.";
+                    box.classList.remove("d-none");
+                    return;
+                }
+                await fetchVenuesFromBackend();
+                renderVenuesTable();
+                populateVenueDatalist();
+                venueModalInstance.hide();
+                showToast(editId ? "Venue updated in MySQL!" : "New venue saved to MySQL!", "success");
+            } catch (err) {
+                showToast("Cannot connect to Spring Boot backend.", "danger");
+            }
+        }
+//--------------------
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Marriage Hall | AbhiHall</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-text" href="index.html">
+                <i class="bi bi-building-fill-check me-1"></i>AbhiHall
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="halls.html">Marriage Halls</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="booking.html">Book Now</a></li>
+                </ul>
+                <div id="navAuthSlot" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <div class="row g-4 justify-content-center">
+            <!-- Left: Booking Form -->
+            <div class="col-lg-7">
+                <div id="bookingFormCard" class="surface-card p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h3 class="fw-bold mb-1">Reserve Your Marriage Hall</h3>
+                            <p class="text-muted-custom small mb-0">Fill in the reservation details below. No online payment required.</p>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
+                            <i class="bi bi-lightning-fill me-1"></i>Instant Booking
+                        </span>
+                    </div>
+
+                    <!-- Backend Error / Conflict Alert -->
+                    <div id="apiErrorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="bookingForm" novalidate>
+                        <div class="row g-3">
+                            <!-- Customer Name -->
+                            <div class="col-md-6">
+                                <label for="customerName" class="form-label fw-semibold small">Customer Name *</label>
+                                <input type="text" id="customerName" class="form-control" placeholder="e.g. Rahul Sharma" maxlength="100" required>
+                                <div class="invalid-feedback" id="customerNameError">Customer name cannot be empty.</div>
+                            </div>
+
+                            <!-- Hall Selection -->
+                            <div class="col-md-6">
+                                <label for="hallName" class="form-label fw-semibold small">Marriage Hall *</label>
+                                <select id="hallName" class="form-select" required></select>
+                                <div class="invalid-feedback" id="hallNameError">Please select a marriage hall.</div>
+                            </div>
+
+                            <!-- Event Date -->
+                            <div class="col-md-6">
+                                <label for="eventDate" class="form-label fw-semibold small">Event Date (Future Date) *</label>
+                                <input type="date" id="eventDate" class="form-control" required>
+                                <div class="invalid-feedback" id="eventDateError">Event date must be in the future.</div>
+                            </div>
+
+                            <!-- Booking Status -->
+                            <div class="col-md-6">
+                                <label for="bookingStatus" class="form-label fw-semibold small">Booking Status *</label>
+                                <select id="bookingStatus" class="form-select" required>
+                                    <option value="CONFIRMED" selected>CONFIRMED</option>
+                                    <option value="PENDING">PENDING</option>
+                                </select>
+                                <div class="invalid-feedback" id="bookingStatusError">Booking status cannot be empty.</div>
+                            </div>
+
+                            <!-- Hall Capacity -->
+                            <div class="col-md-6">
+                                <label for="hallCapacity" class="form-label fw-semibold small">Hall Capacity (> 50 Guests) *</label>
+                                <input type="number" id="hallCapacity" class="form-control" min="51" required>
+                                <div class="invalid-feedback" id="hallCapacityError">Hall capacity must be greater than 50.</div>
+                            </div>
+
+                            <!-- Rent Amount -->
+                            <div class="col-md-6">
+                                <label for="rentAmount" class="form-label fw-semibold small">Rent Amount (INR, > 0) *</label>
+                                <input type="number" id="rentAmount" class="form-control" min="1" step="0.01" required>
+                                <div class="invalid-feedback" id="rentAmountError">Rent amount must be greater than 0.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <a href="halls.html" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Halls
+                            </a>
+                            <button type="submit" id="submitBookingBtn" class="btn btn-brand btn-lg px-4">
+                                <i class="bi bi-check2-circle me-1"></i>Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Confirmation Receipt Card (Hidden until 201 Created) -->
+                <div id="confirmationCard" class="surface-card p-4 p-md-5 text-center d-none">
+                    <div class="display-4 text-success mb-2"><i class="bi bi-patch-check-fill"></i></div>
+                    <h3 class="fw-bold text-success mb-1">Booking Confirmed!</h3>
+                    <p class="text-muted-custom mb-4">Your marriage hall reservation has been saved in MySQL.</p>
+
+                    <div class="text-start p-3 p-md-4 rounded mb-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border-color);">
+                        <div class="row g-2 small">
+                            <div class="col-6 text-muted-custom">Booking ID:</div>
+                            <div class="col-6 fw-bold text-end" id="confId"></div>
+
+                            <div class="col-6 text-muted-custom">Customer Name:</div>
+                            <div class="col-6 fw-bold text-end" id="confCustomer"></div>
+
+                            <div class="col-6 text-muted-custom">Marriage Hall:</div>
+                            <div class="col-6 fw-bold text-end" id="confHall"></div>
+
+                            <div class="col-6 text-muted-custom">Event Date:</div>
+                            <div class="col-6 fw-bold text-end" id="confDate"></div>
+
+                            <div class="col-6 text-muted-custom">Guest Capacity:</div>
+                            <div class="col-6 fw-bold text-end" id="confCapacity"></div>
+
+                            <div class="col-6 text-muted-custom">Rent Amount:</div>
+                            <div class="col-6 fw-bold text-end text-danger" id="confRent"></div>
+
+                            <div class="col-6 text-muted-custom">Status:</div>
+                            <div class="col-6 text-end" id="confStatus"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="halls.html" class="btn btn-outline-brand px-4">Browse More Halls</a>
+                        <button id="bookAnotherBtn" class="btn btn-brand px-4">Book Another Date</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Selected Hall Summary -->
+            <div class="col-lg-5">
+                <div class="surface-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-building text-danger me-2"></i>Selected Venue Summary</h5>
+                    <img id="summaryImg" src="" alt="Hall Preview" class="w-100 rounded mb-3" style="height: 190px; object-fit: cover;">
+                    <h5 id="summaryHallName" class="fw-bold mb-1"></h5>
+                    <p id="summaryAddress" class="small text-muted-custom mb-2"></p>
+                    <p id="summaryTime" class="small mb-3"></p>
+
+                    <div class="p-3 rounded small" style="background-color: var(--bg-subtle);">
+                        <div class="fw-semibold mb-1"><i class="bi bi-shield-check text-success me-1"></i>Active Validations</div>
+                        <ul class="mb-0 ps-3 text-muted-custom">
+                            <li>Event date must be strictly in the future.</li>
+                            <li>Hall capacity must be greater than 50.</li>
+                            <li>Rent amount must be greater than ₹0.</li>
+                            <li>Double-booking on the same hall & date is automatically blocked.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <small>© 2026 AbhiHall — Marriage Hall Booking Management System</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        await fetchVenuesFromBackend();
+            const params = new URLSearchParams(window.location.search);
+            const hallIdParam = params.get("id");
+            const dateParam = params.get("date");
+
+            const hallSelect = document.getElementById("hallName");
+            const dateInput = document.getElementById("eventDate");
+            const customerInput = document.getElementById("customerName");
+
+            customerInput.addEventListener("input", () => {
+                customerInput.value = customerInput.value.replace(/[^a-zA-Z\s]/g, "");
+            });
+            
+            // Populate Hall Dropdown
+            MARRIAGE_HALLS.forEach(h => {
+                const opt = document.createElement("option");
+                opt.value = h.hallName;
+                opt.textContent = `${h.hallName} (${h.city})`;
+                hallSelect.appendChild(opt);
+            });
+
+            // Pre-fill Customer Name if logged in
+            const user = getSessionUser();
+            if (user && user.name && user.role === "USER") {
+                customerInput.value = user.name;
+            }
+
+            // Pre-fill Hall from URL or default to first
+            const initialHall = MARRIAGE_HALLS.find(h => h.id === hallIdParam) || MARRIAGE_HALLS[0];
+            hallSelect.value = initialHall.hallName;
+            applyHallDefaults(initialHall);
+
+            // Pre-fill Date
+            const tomorrow = getTomorrowDateISO();
+            dateInput.min = tomorrow;
+            dateInput.value = (dateParam && isFutureDate(dateParam)) ? dateParam : tomorrow;
+
+            // Update defaults & summary when hall changes
+            hallSelect.addEventListener("change", () => {
+                const chosen = MARRIAGE_HALLS.find(h => h.hallName === hallSelect.value);
+                if (chosen) applyHallDefaults(chosen);
+            });
+
+            // Handle Form Submission
+            document.getElementById("bookingForm").addEventListener("submit", handleBookingSubmit);
+
+            // Book Another Button
+            document.getElementById("bookAnotherBtn").addEventListener("click", () => {
+                document.getElementById("confirmationCard").classList.add("d-none");
+                document.getElementById("bookingFormCard").classList.remove("d-none");
+                document.getElementById("apiErrorAlert").classList.add("d-none");
+            });
+        });
+
+        function applyHallDefaults(hall) {
+            document.getElementById("hallCapacity").value = hall.hallCapacity;
+            document.getElementById("rentAmount").value = hall.rentAmount;
+
+            document.getElementById("summaryImg").src = hall.image;
+            document.getElementById("summaryHallName").textContent = hall.hallName;
+            document.getElementById("summaryAddress").innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i>${escapeHtml(hall.address)}`;
+            document.getElementById("summaryTime").innerHTML = `<i class="bi bi-clock-fill text-danger me-1"></i>${escapeHtml(hall.timeSlots)}`;
+        }
+
+        function clearValidationStates() {
+            ["customerName", "hallName", "eventDate", "hallCapacity", "rentAmount", "bookingStatus"].forEach(id => {
+                document.getElementById(id).classList.remove("is-invalid");
+            });
+            const alertBox = document.getElementById("apiErrorAlert");
+            alertBox.classList.add("d-none");
+            alertBox.textContent = "";
+        }
+
+        function setFieldError(fieldId, message) {
+            const el = document.getElementById(fieldId);
+            const errEl = document.getElementById(fieldId + "Error");
+            if (el) el.classList.add("is-invalid");
+            if (errEl && message) errEl.textContent = message;
+        }
+
+        async function handleBookingSubmit(e) {
+            e.preventDefault();
+            clearValidationStates();
+
+            const customerName = document.getElementById("customerName").value.trim();
+            const hallName = document.getElementById("hallName").value.trim();
+            const eventDate = document.getElementById("eventDate").value;
+            const hallCapacity = parseInt(document.getElementById("hallCapacity").value, 10);
+            const rentAmount = parseFloat(document.getElementById("rentAmount").value);
+            const bookingStatus = document.getElementById("bookingStatus").value.trim();
+
+            // Client-Side Validation (matching Spring Boot DTO & Service rules)
+            let isValid = true;
+            const nameOnlyCharsRegex = /^[A-Za-z]+(?:\s[A-Za-z]+)*$/;
+            if (!customerName || !nameOnlyCharsRegex.test(customerName)) {
+                setFieldError("customerName", "Customer name must contain only letters and spaces (no numbers or symbols).");
+                isValid = false;
+            }
+            if (!hallName) {
+                setFieldError("hallName", "Hall name cannot be empty.");
+                isValid = false;
+            }
+            if (!isFutureDate(eventDate)) {
+                setFieldError("eventDate", "Event date must be in the future.");
+                isValid = false;
+            }
+            if (isNaN(hallCapacity) || hallCapacity <= 50) {
+                setFieldError("hallCapacity", "Hall capacity must be greater than 50.");
+                isValid = false;
+            }
+            if (isNaN(rentAmount) || rentAmount <= 0) {
+                setFieldError("rentAmount", "Rent amount must be greater than 0.");
+                isValid = false;
+            }
+            if (!bookingStatus) {
+                setFieldError("bookingStatus", "Booking status cannot be empty.");
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            const submitBtn = document.getElementById("submitBookingBtn");
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Booking...`;
+
+            const payload = {
+                customerName,
+                hallName,
+                eventDate,
+                hallCapacity,
+                rentAmount,
+                bookingStatus
+            };
+
+            try {
+                const res = await fetch(API_BASE_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.status === 201) {
+                    const saved = await res.json();
+                    showConfirmation(saved);
+                    showToast("Booking #" + saved.bookingId + " created successfully!", "success");
+                } else if (res.status === 409) {
+                    const msg = await res.text();
+                    showApiError(msg || "Conflict: This hall is already booked on the selected date.");
+                } else if (res.status === 400) {
+                    const errData = await res.json().catch(() => null);
+                    if (errData && typeof errData === "object") {
+                        Object.entries(errData).forEach(([field, msg]) => setFieldError(field, msg));
+                        showApiError("Please fix the highlighted validation errors.");
+                    } else {
+                        showApiError("Invalid booking details submitted.");
+                    }
+                } else {
+                    showApiError("Unexpected server error (HTTP " + res.status + ").");
+                }
+            } catch (err) {
+            	console.error("Booking submission error:", err);
+                showApiError("Cannot reach Spring Boot backend on http://localhost:8080. Make sure Eclipse is running.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="bi bi-check2-circle me-1"></i>Confirm Booking`;
+            }
+        }
+
+        function showApiError(message) {
+            const alertBox = document.getElementById("apiErrorAlert");
+            alertBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i>${escapeHtml(message)}`;
+            alertBox.classList.remove("d-none");
+            alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function showConfirmation(booking) {
+            const formattedId = (typeof formatBookingId === "function")
+                ? formatBookingId(booking.bookingId)
+                : "ABHIN" + String(booking.bookingId).padStart(3, "0");
+
+            document.getElementById("confId").textContent = formattedId;
+            document.getElementById("confCustomer").textContent = booking.customerName;
+            document.getElementById("confHall").textContent = booking.hallName;
+            document.getElementById("confDate").textContent = booking.eventDate;
+            document.getElementById("confCapacity").textContent = booking.hallCapacity + " Guests";
+            document.getElementById("confRent").textContent = formatINR(booking.rentAmount);
+            document.getElementById("confStatus").innerHTML = getStatusBadge(booking.bookingStatus);
+
+            document.getElementById("bookingFormCard").classList.add("d-none");
+            document.getElementById("confirmationCard").classList.remove("d-none");
+        }
+    </script>
+</body>
+</html>

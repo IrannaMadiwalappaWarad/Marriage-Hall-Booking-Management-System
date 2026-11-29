@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping("/api/v1/hall-bookings")
 public class MarriageHallController {
 
@@ -75,5 +76,11 @@ public class MarriageHallController {
     public ResponseEntity<List<HallBookingDTO>> getBookingsByStatus(
             @RequestParam String status) {
         return ResponseEntity.ok(service.getBookingsByStatus(status));
+    }
+ // Permanent Remove (Hard Delete for Admin)
+    @DeleteMapping("/{id}/permanent")
+    public ResponseEntity<Void> deleteBookingPermanently(@PathVariable Integer id) {
+        service.deleteBookingPermanently(id);
+        return ResponseEntity.noContent().build();
     }
 }
