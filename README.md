@@ -214,7 +214,7 @@ Make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/marriage-hall-booking.git
+git clone https://github.com/IrannaMadiwalappaWarad/marriage-hall-booking.git
 cd marriage-hall-booking
 ```
 
