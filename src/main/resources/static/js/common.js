@@ -1,9 +1,14 @@
 // =========================================
 // Backend API Configuration
 // =========================================
-const API_BASE_URL = "http://localhost:8080/api/v1/hall-bookings";
-const AUTH_API_URL = "http://localhost:8080/api/v1/auth";
-const VENUES_API_URL = "http://localhost:8080/api/v1/venues";
+
+const API_BASE_URL = "/api/v1/hall-bookings";
+const AUTH_API_URL = "/api/v1/auth";
+const VENUES_API_URL = "/api/v1/venues";
+
+//const API_BASE_URL = "http://localhost:8080/api/v1/hall-bookings";
+//const AUTH_API_URL = "http://localhost:8080/api/v1/auth";
+//const VENUES_API_URL = "http://localhost:8080/api/v1/venues";
 // =========================================
 // Indian Marriage Hall Catalog (Used across User Pages)
 // =========================================
