@@ -318,6 +318,7 @@ Booking Confirmation & Receipt
 - Deployment to cloud platforms.
 
 ---
+![Uploading main1.png…]()
 
 ## Author
 
