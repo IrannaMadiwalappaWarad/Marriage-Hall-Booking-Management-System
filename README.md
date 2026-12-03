@@ -318,7 +318,7 @@ Booking Confirmation & Receipt
 - Deployment to cloud platforms.
 
 ---
-![Uploading main1.png…]()
+[![Uploading main1.png…]()](https://github.com/IrannaMadiwalappaWarad/Marriage-Hall-Booking-Management-System/blob/main/main1.png)
 
 ## Author
 
