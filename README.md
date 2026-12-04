@@ -330,7 +330,7 @@ https://github.com/IrannaMadiwalappaWarad/Marriage-Hall-Booking-Management-Syste
 https://github.com/IrannaMadiwalappaWarad/Marriage-Hall-Booking-Management-System/blob/main/Marriage_hall.png
 https://github.com/IrannaMadiwalappaWarad/Marriage-Hall-Booking-Management-System/blob/main/Admin_dashboard.png
 
-## Author
+## Developer
 
 **Iranna Madiwalappa Warad**
 
